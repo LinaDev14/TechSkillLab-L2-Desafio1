@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,5 +50,25 @@ public class PetitionService {
         );
     }
 
+
     //TO - DO: Challenge #1
+    public Flux<PetitionDTO> dummyFindByPriority(Integer p) {
+        return Flux.fromIterable(
+                petitions.stream()
+                        .filter(petitionDTO -> petitionDTO.getPriority() >= p)
+                        .toList()
+        );
+    }
+
+    // Challenge: flujo de 20 solicitudes, filtrar prioridad >= 7, map a mensaje, ritmo constante
+    public Flux<String> flujoPrioridadAltaConstante() {
+        return dummyFindByPriority(7)
+                .limitRate(20)
+                .flatMap(p -> Mono.just(p)
+                        .map(petitionDTO -> LocalTime.now() + " - Check priority with level 7, Petition ID: " + petitionDTO.getPetitionId()
+                                +",  For Book ID:  " + petitionDTO.getBookId()+"\n")
+                        .delayElement(Duration.ofMillis(5000)) // simula procesamiento asíncrono y ritmo constante
+                        .doOnNext(System.out::println)
+                );
+    }
 }
